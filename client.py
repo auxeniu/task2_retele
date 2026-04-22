@@ -64,14 +64,33 @@ while True:
             este_conectat = False
 
     elif comanda == 'PUBLISH':
+        argumente = parti[1] if len(parti) > 1 else ''
+        if not este_conectat:
+            print("EROARE LOCALA: Nu esti conectat. Foloseste mai intai CONNECT.")
+            continue
+        if not argumente.strip():
+            print("EROARE LOCALA: PUBLISH necesita un text dupa comanda.")
+            continue
         raspuns = trimite_comanda(intrare)
         print(raspuns)
 
     elif comanda == 'DELETE':
+        argumente = parti[1] if len(parti) > 1 else ''
+        if not este_conectat:
+            print("EROARE LOCALA: Nu esti conectat. Foloseste mai intai CONNECT.")
+            continue
+        try:
+            int(argumente.strip())
+        except ValueError:
+            print("EROARE LOCALA: DELETE necesita un ID numeric intreg.")
+            continue
         raspuns = trimite_comanda(intrare)
         print(raspuns)
 
     elif comanda == 'LIST':
+        if not este_conectat:
+            print("EROARE LOCALA: Nu esti conectat. Foloseste mai intai CONNECT.")
+            continue
         raspuns = trimite_comanda(intrare)
         print(raspuns)
 

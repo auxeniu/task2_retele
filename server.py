@@ -5,6 +5,8 @@ PORT        = 9999
 BUFFER_SIZE = 1024
 
 clienti_conectati = {}
+mesaje = {}
+urmatorul_id_mesaj = 1
 
 server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 server_socket.bind((HOST, PORT))
@@ -43,13 +45,47 @@ while True:
                 raspuns = "EROARE: Nu esti conectat la server."
 
         elif comanda == 'PUBLISH':
-            raspuns = "EROARE: Comanda PUBLISH nu este inca implementata."
+            if adresa_client not in clienti_conectati:
+                raspuns = "EROARE: Nu esti conectat la server."
+            elif not argumente.strip():
+                raspuns = "EROARE: Mesajul pentru PUBLISH nu poate fi gol."
+            else:
+                id_mesaj = urmatorul_id_mesaj
+                mesaje[id_mesaj] = {
+                    "autor": adresa_client,
+                    "text": argumente.strip(),
+                }
+                urmatorul_id_mesaj += 1
+                raspuns = f"OK: Mesaj publicat cu ID={id_mesaj}"
 
         elif comanda == 'DELETE':
-            raspuns = "EROARE: Comanda DELETE nu este inca implementata."
+            if adresa_client not in clienti_conectati:
+                raspuns = "EROARE: Nu esti conectat la server."
+            elif not argumente.strip():
+                raspuns = "EROARE: Trebuie sa specifici un ID pentru DELETE."
+            else:
+                try:
+                    id_mesaj = int(argumente.strip())
+                except ValueError:
+                    raspuns = "EROARE: ID-ul pentru DELETE trebuie sa fie un numar intreg."
+                else:
+                    mesaj = mesaje.get(id_mesaj)
+                    if mesaj is None:
+                        raspuns = "EROARE: Mesaj cu acest ID nu a fost gasit."
+                    elif mesaj["autor"] != adresa_client:
+                        raspuns = "EROARE: Nu esti autorul acestui mesaj."
+                    else:
+                        del mesaje[id_mesaj]
+                        raspuns = f"OK: Mesajul cu ID={id_mesaj} a fost sters."
 
         elif comanda == 'LIST':
-            raspuns = "EROARE: Comanda LIST nu este inca implementata."
+            if adresa_client not in clienti_conectati:
+                raspuns = "EROARE: Nu esti conectat la server."
+            elif not mesaje:
+                raspuns = "OK: Nu exista mesaje publicate."
+            else:
+                linii = [f"{id_mesaj}: {mesaj['text']}" for id_mesaj, mesaj in sorted(mesaje.items())]
+                raspuns = "OK: Lista mesaje\n" + "\n".join(linii)
 
         else:
             raspuns = f"EROARE: Comanda '{comanda}' este necunoscuta. Comenzi valide: CONNECT, DISCONNECT, PUBLISH, DELETE, LIST"
